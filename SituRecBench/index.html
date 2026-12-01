@@ -39,6 +39,7 @@
   --strong-frame:1px solid var(--strong-line);
   --divider:1px solid rgba(36,36,36,.08);
   --radius:10px;
+  --media-radius:16px;
   --radius-sm:6px;
   --fs-xs:11px;
   --fs-sm:12px;
@@ -374,88 +375,9 @@ summary:focus-visible {
 
   border-radius:0;
 }
-.video {
-  position:relative;
-  aspect-ratio:16 / 8.2;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  background:#eeeeee;
-
-  border-radius:var(--radius);
-}
-.video.missing-video {
-  background:var(--paper);
-}
-.video.missing-video::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:var(--paper);
-}
-.video img {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  opacity:.58;
-  filter:saturate(1.04) contrast(1.05);
-}
-.video.missing-video img {
-  display:none;
-}
-.video::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(24,24,24,.52));
-}
-.video.missing-video::after {
-  background:none;
-}
-.play {
-  position:relative;
-  z-index:2;
-  width:48px;
-  height:48px;
-  display:grid;
-  place-items:center;
-  border:1px solid rgba(246,246,246,.78);
-  border-radius:var(--radius-sm);
-  color:#f6f6f6;
-  background:rgba(24,24,24,.66);
-  box-shadow:none;
-  font-size:var(--fs-icon);
-}
-.missing-video .play {
-  border:0;
-  background:transparent;
-  box-shadow:none;
-
-  color:var(--muted);
-
-  border-radius:0;
-}
-.play svg { width:48px; height:48px; display:block; }
-.video-status {
-  position:absolute;
-  left:18px;
-  bottom:16px;
-  z-index:2;
-  text-align:left;
-}
-.video-status strong {
-  display:block;
-  color:var(--ink);
-  font-size:var(--fs-body);
-}
-.video-status span {
-  display:block;
-  margin-top:4px;
-  color:var(--muted);
-  font-size:14px;
-}
+.demo-caption {margin:7px 0 0;padding:0 2px;color:var(--muted);font-size:12px;font-weight:400;line-height:1.5;text-align:left}
+.demo-caption a {color:#365c80;text-decoration:none;text-underline-offset:3px}
+.demo-caption a:hover, .demo-caption a:focus-visible {color:#244867;text-decoration:underline}
 .stats {
   display:grid;
   grid-template-columns:repeat(3, minmax(0, 1fr));
@@ -463,7 +385,6 @@ summary:focus-visible {
   max-width:var(--media-width);
   margin:32px auto 0;
   padding-top:20px;
-  border-top:var(--frame);
 }
 .stat {
   padding:12px 14px;
@@ -786,7 +707,7 @@ tr:last-child td { border-bottom:var(--strong-frame); }
   display:grid;
   grid-template-columns:minmax(0, .95fr) minmax(0, 1.15fr);
   align-items:center;
-  gap:40px;
+  gap:32px;
 }
 .action-wheel-column { min-width:0; }
 .action-wheel {
@@ -819,9 +740,11 @@ tr:last-child td { border-bottom:var(--strong-frame); }
   transition:background 80ms ease, color 80ms ease;
 }
 .action-sector:nth-child(even) { background:var(--hover); }
-.action-sector:hover { background:var(--soft-line); }
+@media (hover:hover) {
+  .action-sector:not([aria-pressed="true"]):hover { background:var(--soft-line); }
+}
 .action-sector[aria-pressed="true"] { background:var(--line); color:var(--paper); }
-.action-sector:focus-visible { background:var(--accent-2); color:var(--paper); outline:none; }
+.action-sector:focus-visible { outline:none; }
 .action-label {
   position:absolute;
   left:var(--label-x);
@@ -866,23 +789,20 @@ tr:last-child td { border-bottom:var(--strong-frame); }
 }
 .action-screen {
   position:relative;
-  display:grid;
-  aspect-ratio:16 / 8.2;
-  background:var(--paper);
-  color:var(--ink);
-
-  border-radius:var(--radius);
-
+  aspect-ratio:16 / 9;
+  border-radius:var(--media-radius);
   overflow:hidden;
 }
-.action-screen video { display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:contain; }
-.action-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; text-align:center; }
-.action-empty svg { width:48px; height:48px; margin-bottom:8px; color:var(--muted); }
-.action-empty strong { font-size:var(--fs-body); font-weight:600; }
-.action-empty span { color:var(--muted); font-size:14px; line-height:1.6; }
+.action-screen picture, .action-screen img, .action-screen video { display:block; width:100%; height:100%; }
+.action-screen picture { position:absolute; inset:0; z-index:1; background:var(--paper); }
+.action-screen[aria-busy="true"] video { visibility:hidden; }
+.action-screen:not([aria-busy="true"]):not([data-load-error]) .media-load-status { display:none; }
+.action-screen img, .action-screen video { object-fit:contain; }
 .action-preview [hidden] { display:none; }
-.action-preview-copy { min-height:150px; padding:22px 0 0; border-top:0; }
+.action-preview-copy { padding:16px 0 0; }
 .action-preview-copy h3 { margin:0 0 8px; font-size:var(--fs-md); font-weight:600; }
+.action-caption-row { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; column-gap:12px; }
+.action-caption-row select { field-sizing:content; max-width:100%; padding:2px 0; margin-bottom:8px; font:inherit; font-size:var(--fs-sm); text-align:left; text-align-last:left; color:var(--muted); border:0; background:transparent; cursor:pointer; }
 .action-preview-copy p { margin:0; color:var(--muted); font-size:var(--fs-body); line-height:1.65; }
 @media (max-width: 900px) {
   .action-showcase { grid-template-columns:1fr; gap:30px; max-width:600px; margin:auto; }
@@ -1330,7 +1250,6 @@ pre {
   .hero h1,
   .hero .authors,
   .hero .actions,
-  .demo-main,
   .stats,
   .stat,
   .section-head,
@@ -1338,7 +1257,6 @@ pre {
   .model-card,
   .table-wrap,
   .chart,
-  .action-showcase,
   .benchmark-figure,
   .env .card,
   .env-link,
@@ -1356,11 +1274,10 @@ pre {
   transform:translateY(8px);
   transition:opacity 120ms ease-out, transform 120ms ease-out;
   transition-delay:0ms;
-  will-change:opacity, transform;
 }
 .reveal.is-visible {
   opacity:1;
-  transform:translateY(0);
+  transform:none;
 }
 .hero.reveal {
   transform:translateY(8px);
@@ -1372,8 +1289,6 @@ pre {
 .section-head.reveal.is-visible {
   transform:translateY(0);
 }
-.demo-main.reveal,
-.action-showcase.reveal,
 .benchmark-figure.reveal,
 .stats.reveal {
   transition-duration:120ms;
@@ -1461,6 +1376,8 @@ pre {
 
 
 
+<link rel="stylesheet" href="assets/demo/player.css?v=e2f87c7968b7">
+<script defer src="assets/demo/player.js?v=a675d76bfa29"></script>
 </head>
 <body>
 <section class="hero" id="top">
@@ -1574,10 +1491,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata></svg></span><span>arXiv</span>
       </a>
     </div>
     <div class="demo-main">
-      <div class="video missing-video">
-        <div class="play"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="7" stroke="currentColor" stroke-width="1.3"/><path d="M21 18L30 24L21 30Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
-        <div class="video-status"><strong>Main Demo Pending</strong></div>
+      <div class="demo-player" role="region" aria-label="SituRecBench demonstration">
+        <video id="main-demo" controls muted playsinline preload="none" poster="assets/demo/poster.jpg" aria-label="Home furnishings store and supermarket episodes">
+          <source data-src="assets/demo/siturec-demo-4k.webm" type='video/webm; codecs="av01.0.12M.08"'>
+          <source data-src="assets/demo/siturec-demo.mp4" type="video/mp4">
+        </video>
+        <span class="media-load-status" role="progressbar" aria-label="Video loading" aria-valuemin="0" aria-valuemax="100" hidden></span>
+        <button class="demo-cover-play" type="button" aria-label="Play demonstration" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>
+        </button>
+        <div class="demo-controls" hidden>
+          <button class="demo-tool demo-toggle" type="button" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="demo-play-icon" d="M6 3v18l15-9z"/><path class="demo-pause-icon" d="M5 4h5v16H5zM14 4h5v16h-5z" hidden/></svg>
+          </button>
+          <div class="demo-seek">
+            <div class="demo-rail"></div>
+            <input type="range" min="0" max="174.433333" step="any" value="0" aria-label="Seek video">
+            <button class="demo-chapter" type="button" data-frame="0" aria-label="Play Home Furnishings Store"><span>Home Furnishings Store</span></button>
+            <button class="demo-chapter" type="button" data-frame="2630" aria-label="Play Supermarket"><span>Supermarket</span></button>
+          </div>
+          <span class="demo-time" aria-hidden="true"></span>
+          <button class="demo-tool demo-fullscreen" type="button" aria-label="Enter fullscreen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg>
+          </button>
+        </div>
       </div>
+      <p class="demo-caption">Actual episodes from the <a href="details_pages/furniture_sample_episodes.html#sample-fur_p13_i04_u56sol_gemini31pro">home furnishings store</a> and <a href="details_pages/supermarket_sample_episodes.html#sample-sm_p20_i01_u56sol_gemini31pro">supermarket</a>.</p>
     </div>
     <div class="stats">
       <div class="stat"><strong>2</strong><span>Realistic 3D Shopping Environments</span></div>
@@ -1597,39 +1536,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata></svg></span><span>arXiv</span>
         <div class="action-wheel-column">
           
           <div class="action-wheel" role="group" aria-label="User Actions">
-            <button class="action-sector" type="button" data-action="walk" data-title="Free Move" data-description="Move forward, backward, or sideways while keeping the final facing direction." data-video-src="" aria-pressed="true" aria-controls="action-preview" style="--sector:polygon(25.651% 6.788%, 27.521% 5.786%, 29.431% 4.866%, 31.379% 4.028%, 33.362% 3.274%, 35.374% 2.605%, 37.414% 2.024%, 39.476% 1.529%, 41.558% 1.124%, 43.655% 0.808%, 45.763% 0.581%, 47.880% 0.445%, 50.000% 0.400%, 52.120% 0.445%, 54.237% 0.581%, 56.345% 0.808%, 58.442% 1.124%, 60.524% 1.529%, 62.586% 2.024%, 64.626% 2.605%, 66.638% 3.274%, 68.621% 4.028%, 70.569% 4.866%, 72.479% 5.786%, 74.349% 6.788%, 59.327% 33.447%, 58.247% 32.883%, 57.133% 32.390%, 55.990% 31.969%, 54.822% 31.622%, 53.634% 31.351%, 52.431% 31.156%, 51.218% 31.039%, 50.000% 31.000%, 48.782% 31.039%, 47.569% 31.156%, 46.366% 31.351%, 45.178% 31.622%, 44.010% 31.969%, 42.867% 32.390%, 41.753% 32.883%, 40.673% 33.447%);--label-x:50.000%;--label-y:15.500%">
+            <button class="action-sector" type="button" data-action="walk" data-title="Free Move" data-description="Walk in any direction, with or without turning." aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(25.651% 6.788%, 27.521% 5.786%, 29.431% 4.866%, 31.379% 4.028%, 33.362% 3.274%, 35.374% 2.605%, 37.414% 2.024%, 39.476% 1.529%, 41.558% 1.124%, 43.655% 0.808%, 45.763% 0.581%, 47.880% 0.445%, 50.000% 0.400%, 52.120% 0.445%, 54.237% 0.581%, 56.345% 0.808%, 58.442% 1.124%, 60.524% 1.529%, 62.586% 2.024%, 64.626% 2.605%, 66.638% 3.274%, 68.621% 4.028%, 70.569% 4.866%, 72.479% 5.786%, 74.349% 6.788%, 59.327% 33.447%, 58.247% 32.883%, 57.133% 32.390%, 55.990% 31.969%, 54.822% 31.622%, 53.634% 31.351%, 52.431% 31.156%, 51.218% 31.039%, 50.000% 31.000%, 48.782% 31.039%, 47.569% 31.156%, 46.366% 31.351%, 45.178% 31.622%, 44.010% 31.969%, 42.867% 32.390%, 41.753% 32.883%, 40.673% 33.447%);--label-x:50.000%;--label-y:15.500%">
               <span class="action-label"><span>Free Move</span><svg class="action-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="action-person" transform="translate(10 0)"><circle cx="6" cy="6" r="2.3"/><path d="M6 11v9"/><path d="M6 12 2 16m4-4 5 3 3-1M6 20l-3 8m3-8 5 8"/></g></svg></span>
             </button>
-            <button class="action-sector" type="button" data-action="look" data-title="Adjust View" data-description="Turn left or right, or tilt the view up or down." data-video-src="" aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(75.248% 7.307%, 77.050% 8.426%, 78.803% 9.620%, 80.503% 10.888%, 82.147% 12.228%, 83.732% 13.636%, 85.256% 15.112%, 86.715% 16.651%, 88.107% 18.251%, 89.429% 19.909%, 90.680% 21.622%, 91.855% 23.386%, 92.955% 25.200%, 93.976% 27.059%, 94.916% 28.960%, 95.775% 30.899%, 96.549% 32.873%, 97.239% 34.879%, 97.842% 36.912%, 98.358% 38.969%, 98.785% 41.046%, 99.123% 43.140%, 99.372% 45.246%, 99.530% 47.361%, 99.597% 49.481%, 68.999% 49.801%, 68.947% 48.584%, 68.818% 47.372%, 68.611% 46.171%, 68.327% 44.987%, 67.967% 43.822%, 67.535% 42.683%, 67.029% 41.574%, 66.454% 40.500%, 65.812% 39.465%, 65.104% 38.473%, 64.334% 37.529%, 63.505% 36.635%, 62.621% 35.798%, 61.685% 35.017%, 60.700% 34.300%, 59.672% 33.646%);--label-x:79.878%;--label-y:32.750%">
+            <button class="action-sector" type="button" data-action="look" data-title="Adjust View" data-description="Turn around, look up and down, or stay idle." aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(75.248% 7.307%, 77.050% 8.426%, 78.803% 9.620%, 80.503% 10.888%, 82.147% 12.228%, 83.732% 13.636%, 85.256% 15.112%, 86.715% 16.651%, 88.107% 18.251%, 89.429% 19.909%, 90.680% 21.622%, 91.855% 23.386%, 92.955% 25.200%, 93.976% 27.059%, 94.916% 28.960%, 95.775% 30.899%, 96.549% 32.873%, 97.239% 34.879%, 97.842% 36.912%, 98.358% 38.969%, 98.785% 41.046%, 99.123% 43.140%, 99.372% 45.246%, 99.530% 47.361%, 99.597% 49.481%, 68.999% 49.801%, 68.947% 48.584%, 68.818% 47.372%, 68.611% 46.171%, 68.327% 44.987%, 67.967% 43.822%, 67.535% 42.683%, 67.029% 41.574%, 66.454% 40.500%, 65.812% 39.465%, 65.104% 38.473%, 64.334% 37.529%, 63.505% 36.635%, 62.621% 35.798%, 61.685% 35.017%, 60.700% 34.300%, 59.672% 33.646%);--label-x:79.878%;--label-y:32.750%">
               <span class="action-label"><span>Adjust View</span><svg class="action-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="action-person" transform="translate(8 0)"><circle cx="6" cy="6" r="2.3"/><path d="M6 11v9"/><path d="M6 12 1 18M6 12l7-2-2-6H7M6 20l-3 8m3-8 5 8"/></g></svg></span>
             </button>
-            <button class="action-sector" type="button" data-action="visit-store" data-title="Visit Store" data-description="Move to a waypoint just inside or outside a visible store entrance." data-video-src="" aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(99.597% 50.519%, 99.530% 52.639%, 99.372% 54.754%, 99.123% 56.860%, 98.785% 58.954%, 98.358% 61.031%, 97.842% 63.088%, 97.239% 65.121%, 96.549% 67.127%, 95.775% 69.101%, 94.916% 71.040%, 93.976% 72.941%, 92.955% 74.800%, 91.855% 76.614%, 90.680% 78.378%, 89.429% 80.091%, 88.107% 81.749%, 86.715% 83.349%, 85.256% 84.888%, 83.732% 86.364%, 82.147% 87.772%, 80.503% 89.112%, 78.803% 90.380%, 77.050% 91.574%, 75.248% 92.693%, 59.672% 66.354%, 60.700% 65.700%, 61.685% 64.983%, 62.621% 64.202%, 63.505% 63.365%, 64.334% 62.471%, 65.104% 61.527%, 65.812% 60.535%, 66.454% 59.500%, 67.029% 58.426%, 67.535% 57.317%, 67.967% 56.178%, 68.327% 55.013%, 68.611% 53.829%, 68.818% 52.628%, 68.947% 51.416%, 68.999% 50.199%);--label-x:79.878%;--label-y:67.250%">
+            <button class="action-sector" type="button" data-action="visit-store" data-title="Visit Store" data-description="Go right inside or outside a store entrance." aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(99.597% 50.519%, 99.530% 52.639%, 99.372% 54.754%, 99.123% 56.860%, 98.785% 58.954%, 98.358% 61.031%, 97.842% 63.088%, 97.239% 65.121%, 96.549% 67.127%, 95.775% 69.101%, 94.916% 71.040%, 93.976% 72.941%, 92.955% 74.800%, 91.855% 76.614%, 90.680% 78.378%, 89.429% 80.091%, 88.107% 81.749%, 86.715% 83.349%, 85.256% 84.888%, 83.732% 86.364%, 82.147% 87.772%, 80.503% 89.112%, 78.803% 90.380%, 77.050% 91.574%, 75.248% 92.693%, 59.672% 66.354%, 60.700% 65.700%, 61.685% 64.983%, 62.621% 64.202%, 63.505% 63.365%, 64.334% 62.471%, 65.104% 61.527%, 65.812% 60.535%, 66.454% 59.500%, 67.029% 58.426%, 67.535% 57.317%, 67.967% 56.178%, 68.327% 55.013%, 68.611% 53.829%, 68.818% 52.628%, 68.947% 51.416%, 68.999% 50.199%);--label-x:79.878%;--label-y:67.250%">
               <span class="action-label"><span>Visit Store</span><svg class="action-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 28V5h12v23M18 5l7-3v24l-7 2M22 15v1M16 28h15"/><g class="action-person" transform="translate(1 0)"><circle cx="6" cy="6" r="2.3"/><path d="M6 11v9"/><path d="M6 12l6 2 3-4M6 20l-3 8m3-8 5 8"/></g></svg></span>
             </button>
-            <button class="action-sector" type="button" data-action="enter-area" data-title="Enter Area" data-description="Move to a fixed point inside a currently visible furniture display area." data-video-src="" aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(74.349% 93.212%, 72.479% 94.214%, 70.569% 95.134%, 68.621% 95.972%, 66.638% 96.726%, 64.626% 97.395%, 62.586% 97.976%, 60.524% 98.471%, 58.442% 98.876%, 56.345% 99.192%, 54.237% 99.419%, 52.120% 99.555%, 50.000% 99.600%, 47.880% 99.555%, 45.763% 99.419%, 43.655% 99.192%, 41.558% 98.876%, 39.476% 98.471%, 37.414% 97.976%, 35.374% 97.395%, 33.362% 96.726%, 31.379% 95.972%, 29.431% 95.134%, 27.521% 94.214%, 25.651% 93.212%, 40.673% 66.553%, 41.753% 67.117%, 42.867% 67.610%, 44.010% 68.031%, 45.178% 68.378%, 46.366% 68.649%, 47.569% 68.844%, 48.782% 68.961%, 50.000% 69.000%, 51.218% 68.961%, 52.431% 68.844%, 53.634% 68.649%, 54.822% 68.378%, 55.990% 68.031%, 57.133% 67.610%, 58.247% 67.117%, 59.327% 66.553%);--label-x:50.000%;--label-y:84.500%">
+            <button class="action-sector" type="button" data-action="enter-area" data-title="Enter Area" data-description="Move to a fixed spot in a visible display area." aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(74.349% 93.212%, 72.479% 94.214%, 70.569% 95.134%, 68.621% 95.972%, 66.638% 96.726%, 64.626% 97.395%, 62.586% 97.976%, 60.524% 98.471%, 58.442% 98.876%, 56.345% 99.192%, 54.237% 99.419%, 52.120% 99.555%, 50.000% 99.600%, 47.880% 99.555%, 45.763% 99.419%, 43.655% 99.192%, 41.558% 98.876%, 39.476% 98.471%, 37.414% 97.976%, 35.374% 97.395%, 33.362% 96.726%, 31.379% 95.972%, 29.431% 95.134%, 27.521% 94.214%, 25.651% 93.212%, 40.673% 66.553%, 41.753% 67.117%, 42.867% 67.610%, 44.010% 68.031%, 45.178% 68.378%, 46.366% 68.649%, 47.569% 68.844%, 48.782% 68.961%, 50.000% 69.000%, 51.218% 68.961%, 52.431% 68.844%, 53.634% 68.649%, 54.822% 68.378%, 55.990% 68.031%, 57.133% 67.610%, 58.247% 67.117%, 59.327% 66.553%);--label-x:50.000%;--label-y:84.500%">
               <span class="action-label"><span>Enter Area</span><svg class="action-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="translate(-1 0)"><rect x="2" y="4" width="7" height="19" rx="1"/><path d="M2 14h7M6 9v1m0 8v1M3 23v2m5-2v2"/></g><g transform="translate(1 -4)"><path d="M22 7h8m-7 0v8m6-8v8M23 22v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M22 22v5h8v-5M22 24h8M23 27v2m6-2v2"/></g><g class="action-person" transform="translate(10 0)"><circle cx="6" cy="6" r="2.3"/><path d="M6 11v9"/><path d="M2 17l4-5 4 5M6 20l-3 8m3-8 5 8"/></g></svg></span>
             </button>
-            <button class="action-sector" type="button" data-action="approach-fixture" data-title="Approach Fixture" data-description="Move closer to a currently visible shelf, cooler, or display." data-video-src="" aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(24.752% 92.693%, 22.950% 91.574%, 21.197% 90.380%, 19.497% 89.112%, 17.853% 87.772%, 16.268% 86.364%, 14.744% 84.888%, 13.285% 83.349%, 11.893% 81.749%, 10.571% 80.091%, 9.320% 78.378%, 8.145% 76.614%, 7.045% 74.800%, 6.024% 72.941%, 5.084% 71.040%, 4.225% 69.101%, 3.451% 67.127%, 2.761% 65.121%, 2.158% 63.088%, 1.642% 61.031%, 1.215% 58.954%, 0.877% 56.860%, 0.628% 54.754%, 0.470% 52.639%, 0.403% 50.519%, 31.001% 50.199%, 31.053% 51.416%, 31.182% 52.628%, 31.389% 53.829%, 31.673% 55.013%, 32.033% 56.178%, 32.465% 57.317%, 32.971% 58.426%, 33.546% 59.500%, 34.188% 60.535%, 34.896% 61.527%, 35.666% 62.471%, 36.495% 63.365%, 37.379% 64.202%, 38.315% 64.983%, 39.300% 65.700%, 40.328% 66.354%);--label-x:20.122%;--label-y:67.250%">
+            <button class="action-sector" type="button" data-action="approach-fixture" data-title="Approach Fixture" data-description="Approach a fixture’s front, back, or nearest spot." aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(24.752% 92.693%, 22.950% 91.574%, 21.197% 90.380%, 19.497% 89.112%, 17.853% 87.772%, 16.268% 86.364%, 14.744% 84.888%, 13.285% 83.349%, 11.893% 81.749%, 10.571% 80.091%, 9.320% 78.378%, 8.145% 76.614%, 7.045% 74.800%, 6.024% 72.941%, 5.084% 71.040%, 4.225% 69.101%, 3.451% 67.127%, 2.761% 65.121%, 2.158% 63.088%, 1.642% 61.031%, 1.215% 58.954%, 0.877% 56.860%, 0.628% 54.754%, 0.470% 52.639%, 0.403% 50.519%, 31.001% 50.199%, 31.053% 51.416%, 31.182% 52.628%, 31.389% 53.829%, 31.673% 55.013%, 32.033% 56.178%, 32.465% 57.317%, 32.971% 58.426%, 33.546% 59.500%, 34.188% 60.535%, 34.896% 61.527%, 35.666% 62.471%, 36.495% 63.365%, 37.379% 64.202%, 38.315% 64.983%, 39.300% 65.700%, 40.328% 66.354%);--label-x:20.122%;--label-y:67.250%">
               <span class="action-label"><span>Approach Fixture</span><svg class="action-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="action-person" transform="translate(1 0)"><circle cx="6" cy="6" r="2.3"/><path d="M6 11v9"/><path d="M6 12l6 4 3-1M6 12l-4 4M6 20l-3 8m3-8 5 8"/></g><path d="M19 4v24m10-24v24m-10-16h10m-10 8h10m-10 8h10M21 12V6h5v6m-5 8v-5h3v5m2 0v-3h2v3"/></svg></span>
             </button>
-            <button class="action-sector" type="button" data-action="pick-up" data-title="Pick Up / Inspect" data-description="Pick up a visible product in the supermarket, or inspect a furniture item in place, to view its details." data-video-src="" aria-pressed="false" aria-controls="action-preview" style="--sector:polygon(0.403% 49.481%, 0.470% 47.361%, 0.628% 45.246%, 0.877% 43.140%, 1.215% 41.046%, 1.642% 38.969%, 2.158% 36.912%, 2.761% 34.879%, 3.451% 32.873%, 4.225% 30.899%, 5.084% 28.960%, 6.024% 27.059%, 7.045% 25.200%, 8.145% 23.386%, 9.320% 21.622%, 10.571% 19.909%, 11.893% 18.251%, 13.285% 16.651%, 14.744% 15.112%, 16.268% 13.636%, 17.853% 12.228%, 19.497% 10.888%, 21.197% 9.620%, 22.950% 8.426%, 24.752% 7.307%, 40.328% 33.646%, 39.300% 34.300%, 38.315% 35.017%, 37.379% 35.798%, 36.495% 36.635%, 35.666% 37.529%, 34.896% 38.473%, 34.188% 39.465%, 33.546% 40.500%, 32.971% 41.574%, 32.465% 42.683%, 32.033% 43.822%, 31.673% 44.987%, 31.389% 46.171%, 31.182% 47.372%, 31.053% 48.584%, 31.001% 49.801%);--label-x:20.122%;--label-y:32.750%">
+            <button class="action-sector" type="button" data-action="pick-up" data-title="Pick Up / Inspect" data-description="Grab, inspect, drop, or add items to the cart." aria-pressed="true" aria-controls="action-preview" style="--sector:polygon(0.403% 49.481%, 0.470% 47.361%, 0.628% 45.246%, 0.877% 43.140%, 1.215% 41.046%, 1.642% 38.969%, 2.158% 36.912%, 2.761% 34.879%, 3.451% 32.873%, 4.225% 30.899%, 5.084% 28.960%, 6.024% 27.059%, 7.045% 25.200%, 8.145% 23.386%, 9.320% 21.622%, 10.571% 19.909%, 11.893% 18.251%, 13.285% 16.651%, 14.744% 15.112%, 16.268% 13.636%, 17.853% 12.228%, 19.497% 10.888%, 21.197% 9.620%, 22.950% 8.426%, 24.752% 7.307%, 40.328% 33.646%, 39.300% 34.300%, 38.315% 35.017%, 37.379% 35.798%, 36.495% 36.635%, 35.666% 37.529%, 34.896% 38.473%, 34.188% 39.465%, 33.546% 40.500%, 32.971% 41.574%, 32.465% 42.683%, 32.033% 43.822%, 31.673% 44.987%, 31.389% 46.171%, 31.182% 47.372%, 31.053% 48.584%, 31.001% 49.801%);--label-x:20.122%;--label-y:32.750%">
               <span class="action-label"><span>Pick Up / Inspect</span><svg class="action-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="action-person" transform="translate(0 0)"><circle cx="6" cy="6" r="2.3"/><path d="M6 11v9"/><path d="M6 12l6 2 5-4M6 20l-3 8m3-8 5 8"/></g><rect x="17" y="5" width="5" height="5" rx=".8"/><path d="M12 14h3l2 10h10l2-8H16m3-4v2"/><circle cx="18" cy="28" r="1"/><circle cx="26" cy="28" r="1"/></svg></span>
             </button>
             <div class="action-hub" aria-hidden="true"><strong>User<br>Actions</strong></div>
           </div>
         </div>
         <article class="action-preview" id="action-preview" aria-labelledby="action-title">
-          <div class="action-screen">
-            <video id="action-video" controls muted playsinline loop preload="none" aria-label="Free Move demonstration" hidden></video>
-            <div class="action-empty" id="action-empty">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="7" stroke="currentColor" stroke-width="1.3"/><path d="M21 18L30 24L21 30Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-              <strong id="action-video-status">Demo Coming Soon</strong>
-              <span id="action-video-hint" hidden></span>
-            </div>
+          <div class="action-screen" id="action-media">
+            <picture><source id="action-still" media="(prefers-reduced-motion: reduce)" srcset="assets/actions/recordings/pick_up_item.jpg?v=a02f157a635a"><img id="action-gif" src="assets/actions/recordings/pick_up_item.jpg?v=a02f157a635a" loading="lazy" width="960" height="540" alt="Pick Up Item with before and after egocentric views"></picture>
+            <video id="action-video" width="3840" height="2160" muted loop playsinline preload="metadata" hidden></video>
+            <span id="action-loading" class="media-load-status" role="progressbar" aria-label="Action video loading" aria-valuemin="0" aria-valuemax="100"></span>
           </div>
-          <div class="action-preview-copy" aria-live="polite" aria-atomic="true">
-            <h3 id="action-title">Free Move</h3>
-            <p id="action-description">Move forward, backward, or sideways while keeping the final facing direction.</p>
+          <div class="action-preview-copy">
+            <div class="action-caption-row">
+              <h3 id="action-title">Pick Up / Inspect</h3>
+              <select id="action-choices" aria-label="Choose an action in this category" aria-controls="action-media" hidden></select>
+            </div>
+            <p id="action-description">Grab, inspect, drop, or add items to the cart.</p>
           </div>
         </article>
       </div>
@@ -1775,7 +1714,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata></svg></span><span>arXiv</span>
 
 <nav class="jump-rail" aria-label="Quick section jump">
   <a href="#top" data-target="top"><span>Home</span></a>
-  <a href="#actions" data-target="actions" title="Assisting Users from Language Instructions to Physical Actions"><span>Demonstrates</span></a>
+  <a href="#actions" data-target="actions" title="Assisting Users from Language Instructions to Physical Actions"><span>Demonstrations</span></a>
   <a href="#benchmark" data-target="benchmark"><span>Benchmark Comparison</span></a>
   <a href="#construction" data-target="construction" title="Benchmark Construction"><span>Construction Method</span></a>
   <a href="#leaderboard" data-target="leaderboard"><span>Leaderboard</span></a>
@@ -1823,101 +1762,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</metadata></svg></span><span>arXiv</span>
   });
 })();
 </script>
-<script id="action-wheel-script">
-(() => {
-  const wheel = document.querySelector(".action-wheel");
-  if (!wheel) return;
-  const buttons = Array.from(wheel.querySelectorAll(".action-sector"));
-  const video = document.getElementById("action-video");
-  const empty = document.getElementById("action-empty");
-  const title = document.getElementById("action-title");
-  const description = document.getElementById("action-description");
-  const status = document.getElementById("action-video-status");
-  const hint = document.getElementById("action-video-hint");
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let selected = null;
-  let previewVisible = true;
-
-  function playDemo() {
-    if (motion.matches || document.hidden || !previewVisible || video.hidden || !video.getAttribute("src")) return;
-    // Muted playback can still be blocked; native controls remain available.
-    const playback = video.play();
-    if (playback) playback.catch(() => {});
-  }
-
-  function selectAction(button, play = true) {
-    if (selected === button) {
-      if (play) playDemo();
-      return;
-    }
-    selected = button;
-    buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-    title.textContent = button.dataset.title;
-    description.textContent = button.dataset.description;
-    video.setAttribute("aria-label", `${button.dataset.title} demonstration`);
-    video.pause();
-    const source = (button.dataset.videoSrc || "").trim();
-    if (source) {
-      empty.hidden = true;
-      video.hidden = false;
-      video.src = source;
-      video.load();
-      if (play) playDemo();
-    } else {
-      video.hidden = true;
-      if (video.hasAttribute("src")) {
-        video.removeAttribute("src");
-        video.load();
-      }
-      empty.hidden = false;
-      status.textContent = "Demo Coming Soon";
-      hint.textContent = "";
-      hint.hidden = true;
-    }
-  }
-
-  buttons.forEach((button, index) => {
-    button.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "touch") selectAction(button);
-    });
-    button.addEventListener("focus", () => selectAction(button, false));
-    button.addEventListener("click", () => selectAction(button));
-    button.addEventListener("keydown", (event) => {
-      let next;
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % buttons.length;
-      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + buttons.length) % buttons.length;
-      else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = buttons.length - 1;
-      else return;
-      event.preventDefault();
-      buttons[next].focus();
-    });
-  });
-
-  video.addEventListener("error", () => {
-    if (!video.error || !video.getAttribute("src")) return;
-    video.pause();
-    video.hidden = true;
-    empty.hidden = false;
-    status.textContent = "Demo Unavailable";
-    hint.textContent = "This clip could not be loaded. Please explore another action.";
-    hint.hidden = false;
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) video.pause();
-  });
-  motion.addEventListener?.("change", () => {
-    if (motion.matches) video.pause();
-  });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      previewVisible = entries[0].isIntersecting;
-      if (!previewVisible) video.pause();
-    }).observe(document.getElementById("action-preview"));
-  }
-  selectAction(buttons[0], false);
-})();
-</script>
+<script src="assets/actions/wheel.js?v=8eec8787474d"></script>
 <script>
 const jumpLinks = Array.from(document.querySelectorAll(".jump-rail a"));
 const navMenus = Array.from(document.querySelectorAll(".nav-group"));
@@ -1945,8 +1790,8 @@ const internalLinks = Array.from(document.querySelectorAll('a[href^="#"]:not([hr
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const revealTargets = Array.from(document.querySelectorAll(
   ".hero .eyebrow, .hero h1, .hero .authors, .hero .actions, " +
-  ".demo-main, .stats, .stat, .section-head, .tabs, .model-card, .table-wrap, " +
-  ".chart, .action-showcase, .benchmark-figure, .env .card, .env-link, .demo-tile, " +
+  ".stats, .stat, .section-head, .tabs, .model-card, .table-wrap, " +
+  ".chart, .benchmark-figure, .env .card, .env-link, .demo-tile, " +
   ".abstract, .method, .scene-img, .citation-card"
 ));
 
@@ -2020,6 +1865,15 @@ function updateJumpRail() {
     if (active) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
+}
+
+let jumpRailFrame = 0;
+function queueJumpRail() {
+  if (jumpRailFrame) return;
+  jumpRailFrame = requestAnimationFrame(() => {
+    jumpRailFrame = 0;
+    updateJumpRail();
+  });
 }
 
 function easeInOutCubic(t) {
@@ -2097,10 +1951,10 @@ function alignCurrentHash() {
   }
 }
 
-window.addEventListener("scroll", updateJumpRail, { passive: true });
+window.addEventListener("scroll", queueJumpRail, { passive: true });
 window.addEventListener("load", () => { alignCurrentHash(); updateJumpRail(); });
 window.addEventListener("hashchange", () => requestAnimationFrame(alignCurrentHash));
-window.addEventListener("resize", updateJumpRail, { passive: true });
+window.addEventListener("resize", queueJumpRail, { passive: true });
 document.fonts.ready.then(alignCurrentHash);
 updateJumpRail();
 </script>
