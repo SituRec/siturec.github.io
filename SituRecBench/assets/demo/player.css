@@ -1,12 +1,41 @@
 .demo-main .demo-player { position:relative; overflow:hidden; border-radius:var(--media-radius); background:#171717; color:#fff; }
 .demo-player video { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:#171717; }
 .demo-player [hidden] { display:none !important; }
-.media-load-status { position:absolute; top:12px; left:12px; z-index:2; padding:3px 8px; border-radius:4px; background:#171717bd; color:#fff; font:500 12px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums; pointer-events:none; }
+.demo-player, .action-screen { container-type:inline-size; --media-control-size:7.3cqw; }
+
+.media-load-status {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2;
+  display:grid; place-items:center; width:var(--media-control-size); height:var(--media-control-size); border-radius:50%;
+  background:#171717b8; color:white; font:500 min(18px,1.79cqw)/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; text-align:center; pointer-events:none;
+}
+
+.media-load-status::before {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:conic-gradient(white var(--progress,24%), #ffffff45 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),black calc(100% - 1.5px));
+}
+.media-load-status:not([aria-valuenow])::before { --progress:24%; animation:media-loading-spin .85s linear infinite; }
+.media-load-status[data-state="error"] { font-size:0; box-shadow:inset 0 0 0 1px #ffffff80; }
+.media-load-status[data-state="error"]::after {
+  content:""; position:absolute; inset:0; margin:auto; width:56%; height:56%;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 9a8.3 8.3 0 1 0 .2 6M20 3.8V9h-5.2'/%3E%3C/svg%3E");
+}
+/* Keep the retry and play targets easy to tap even on a narrow video. */
+.media-load-status[data-state="error"]::before, .demo-cover-play::after {
+  content:""; position:absolute; inset:0; margin:auto; width:max(100%,44px); height:max(100%,44px);
+  top:50%; left:50%; right:auto; bottom:auto; transform:translate(-50%,-50%);
+  background:none; mask:none; animation:none;
+}
+.media-load-status[role="button"] { pointer-events:auto; cursor:pointer; }
+.media-load-status[role="button"]:focus-visible { outline:2px solid white; outline-offset:3px; }
+@keyframes media-loading-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .media-load-status:not([aria-valuenow])::before { animation:none; } }
 .demo-player button { appearance:none; border:0; color:inherit; padding:0; cursor:pointer; font:inherit; }
 .demo-player button:focus-visible, .demo-player input:focus-visible { outline:2px solid white; outline-offset:2px; }
 .demo-player svg { width:19px; height:19px; display:block; fill:currentColor; }
-.demo-player .demo-cover-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:62px; height:62px; border:1px solid #ffffffad; border-radius:50%; background:#171717bd; display:grid; place-items:center; }
-.demo-cover-play svg { width:26px; height:26px; margin-left:3px; }
+.demo-player .demo-cover-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:var(--media-control-size); height:var(--media-control-size); border-radius:50%; background:#171717b8; box-shadow:inset 0 0 0 1px #ffffff80; display:grid; place-items:center; }
+.demo-cover-play svg { width:56%; height:auto; fill:currentColor; }
 .demo-player .demo-cover-play:hover { background:#171717e8; }
 .demo-controls { position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:12px; padding:22px 14px 7px; background:linear-gradient(transparent,rgba(0,0,0,.8)); }
 .demo-controls .demo-tool { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:4px; background:transparent; }
@@ -26,4 +55,4 @@
 .demo-chapter:hover span,.demo-chapter:focus-visible span { opacity:1; }
 .demo-main .demo-player:fullscreen { width:100%; height:100%; border-radius:0; }
 .demo-player:fullscreen video { width:100%; height:100%; }
-@media (max-width:540px) { .demo-controls { gap:5px; padding:16px 5px 3px; } .demo-time { font-size:11px; } .demo-player .demo-cover-play { width:48px; height:48px; } }
+@media (max-width:540px) { .demo-controls { gap:5px; padding:16px 5px 3px; } .demo-time { font-size:11px; } }

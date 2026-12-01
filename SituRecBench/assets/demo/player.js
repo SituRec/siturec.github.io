@@ -18,13 +18,18 @@
   let pendingSeek = null;
   let loadingTask = null;
   let fullyLoaded = false;
+  let readyToPlay = false;
+  let loadFailed = false;
   let playRequested = false;
   let inViewport = true;
 
   function showProgress(percent) {
     loading.hidden = false;
-    const text = percent === null ? "Loading…" : "Loading " + percent + "%";
-    if (loading.textContent !== text) loading.textContent = text;
+    const text = percent === null ? "…" : percent + "%";
+    if (loading.textContent !== text) {
+      loading.textContent = text;
+      if (percent !== null) loading.style.setProperty("--progress", text);
+    }
     if (percent === null) loading.removeAttribute("aria-valuenow");
     else loading.setAttribute("aria-valuenow", String(percent));
   }
@@ -62,7 +67,15 @@
     }
     if (loadingTask) return;
     const source = Array.from(video.querySelectorAll("source[data-src]")).find(item => video.canPlayType(item.type));
-    if (!source) return;
+    if (!source) {
+      showLoadError();
+      return;
+    }
+    loadFailed = false;
+    loading.removeAttribute("data-state");
+    loading.setAttribute("role", "progressbar");
+    loading.setAttribute("aria-label", "Video loading");
+    loading.removeAttribute("tabindex");
     showProgress(null);
     // Buffer the entire original file in browser memory before installing it.
     // No download prompt or user-visible file is created.
@@ -79,11 +92,32 @@
       .catch(() => {
         loadingTask = null;
         playRequested = false;
-        loading.textContent = "Unable to load · Click play to retry";
-        loading.removeAttribute("aria-valuenow");
-        updatePlayback();
+        showLoadError();
       });
   }
+
+  function showLoadError() {
+    loadFailed = true;
+    readyToPlay = false;
+    loading.hidden = false;
+    loading.textContent = "↻";
+    loading.setAttribute("data-state", "error");
+    loading.setAttribute("role", "button");
+    loading.setAttribute("aria-label", "Retry loading video");
+    loading.setAttribute("tabindex", "0");
+    loading.removeAttribute("aria-valuenow");
+    updatePlayback();
+  }
+
+  loading.addEventListener("click", () => {
+    if (loadFailed) prepareVideo();
+  });
+  loading.addEventListener("keydown", event => {
+    if (loadFailed && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      prepareVideo();
+    }
+  });
 
   // A main video is always user-started. Stop decoding it after it leaves view;
   // scrolling back must not silently restart it alongside an action clip.
@@ -95,15 +129,6 @@
         video.pause();
       }
     }).observe(video);
-    const preloadObserver = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting) {
-        prepareVideo();
-        preloadObserver.disconnect();
-      }
-    }, { rootMargin: "800px 0px" });
-    preloadObserver.observe(video);
-  } else {
-    prepareVideo();
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -147,7 +172,8 @@
 
   function updatePlayback() {
     const paused = video.paused || video.ended;
-    cover.hidden = !paused;
+    cover.hidden = !readyToPlay || !paused;
+    controls.hidden = !readyToPlay;
     toggle.setAttribute("aria-label", paused ? "Play" : "Pause");
     toggle.querySelector(".demo-play-icon").toggleAttribute("hidden", !paused);
     toggle.querySelector(".demo-pause-icon").toggleAttribute("hidden", paused);
@@ -159,6 +185,7 @@
   }
 
   function togglePlayback() {
+    if (!readyToPlay) return;
     if (video.paused || video.ended) play();
     else {
       playRequested = false;
@@ -203,15 +230,19 @@
   });
   video.addEventListener("durationchange", updateDuration);
   video.addEventListener("loadeddata", () => {
-    if (fullyLoaded) loading.hidden = true;
+    if (fullyLoaded) {
+      readyToPlay = true;
+      loading.hidden = true;
+      updatePlayback();
+    }
   });
   ["timeupdate", "seeked", "ended"].forEach(name => video.addEventListener(name, updateTime));
   ["play", "pause", "ended"].forEach(name => video.addEventListener(name, updatePlayback));
   video.addEventListener("error", () => {
-    loading.hidden = true;
-    controls.hidden = true;
-    cover.hidden = true;
-    video.controls = true;
+    fullyLoaded = false;
+    loadingTask = null;
+    playRequested = false;
+    showLoadError();
   });
   const canFullscreen = player.requestFullscreen && document.fullscreenEnabled;
   fullscreen.hidden = !canFullscreen && !video.webkitEnterFullscreen;
@@ -226,5 +257,5 @@
   updateDuration();
   updatePlayback();
   video.controls = false;
-  controls.hidden = false;
+  prepareVideo();
 })();

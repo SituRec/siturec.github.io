@@ -31,12 +31,10 @@
   const lastChoice = new Map();
   let selected;
   let activeClip;
-  let nearViewport = !("IntersectionObserver" in window);
-  let inViewport = nearViewport;
+  let inViewport = !("IntersectionObserver" in window);
   let restartOnPlay = true;
   let installedClip;
   const clips = new Map();
-  let cacheClock = 0;
 
   video.muted = true;
   video.defaultMuted = true;
@@ -44,8 +42,11 @@
   video.playsInline = true;
 
   function updateLoading(percent) {
-    const text = percent === null ? "Loading…" : "Loading " + percent + "%";
-    if (loading.textContent !== text) loading.textContent = text;
+    const text = percent === null ? "…" : percent + "%";
+    if (loading.textContent !== text) {
+      loading.textContent = text;
+      if (percent !== null) loading.style.setProperty("--progress", text);
+    }
     if (percent === null) loading.removeAttribute("aria-valuenow");
     else loading.setAttribute("aria-valuenow", String(percent));
   }
@@ -73,17 +74,16 @@
   }
 
   function prepareClip() {
-    if (!activeClip || video.hidden || !nearViewport || document.hidden) return;
+    if (!activeClip || video.hidden) return;
     if (installedClip === activeClip) return;
     const key = activeClip;
     const source = "assets/actions/recordings/" + key + ".mp4?v=" + mediaRevision;
     let entry = clips.get(key);
     if (entry) {
-      entry.used = ++cacheClock;
       if (entry.url) installClip(key, entry.url);
       return;
     }
-    entry = { controller: new AbortController(), used: ++cacheClock };
+    entry = { controller: new AbortController() };
     clips.set(key, entry);
     // Load the selected short clip completely before playing. Native loops then
     // read a local Blob instead of issuing more HTTP range requests mid-playback.
@@ -98,7 +98,6 @@
         entry.blob = true;
         entry.bytes = blob.size;
         if (activeClip === key) installClip(key, entry.url);
-        trimClips();
       })
       .catch(error => {
         if (error.name === "AbortError" || clips.get(key) !== entry) return;
@@ -107,17 +106,8 @@
       });
   }
 
-  function trimClips() {
-    let bytes = [...clips.values()].reduce((total, entry) => total + (entry.bytes || 0), 0);
-    const oldest = [...clips].filter(([key]) => key !== activeClip).sort((a, b) => a[1].used - b[1].used);
-    while ((clips.size > 3 || bytes > 80 * 1024 * 1024) && oldest.length) {
-      const [key, entry] = oldest.shift();
-      entry.controller.abort();
-      if (entry.blob) URL.revokeObjectURL(entry.url);
-      bytes -= entry.bytes || 0;
-      clips.delete(key);
-    }
-  }
+  // Keep completed clips for this page visit (at most the 16 available actions).
+  // Switching back reuses their Blob URLs; only unfinished obsolete requests stop.
 
   function installClip(key, source) {
     if (key !== activeClip || video.hidden || installedClip === key) return;
@@ -125,7 +115,7 @@
     restartOnPlay = true;
     video.preload = "auto";
     video.dataset.clipSource = key + ".mp4";
-    if (clips.get(key)?.blob) updateLoading(100);
+    if (clips.get(key)?.blob && !loading.hidden) updateLoading(100);
     video.src = source;
     setPlayback();
   }
@@ -161,7 +151,12 @@
     showCover(key);
     preview.removeAttribute("aria-busy");
     preview.setAttribute("data-load-error", "true");
-    loading.textContent = "Unable to load · Click selected action to retry";
+    loading.textContent = "↻";
+    loading.hidden = false;
+    loading.setAttribute("data-state", "error");
+    loading.setAttribute("role", "button");
+    loading.setAttribute("aria-label", "Retry loading action video");
+    loading.setAttribute("tabindex", "0");
     loading.removeAttribute("aria-valuenow");
   }
 
@@ -196,6 +191,11 @@
     if (activeClip === key && !preview.hasAttribute("data-load-error")) return;
     // Cover and stop the old video synchronously with the new wheel selection.
     updateLoading(null);
+    loading.hidden = Boolean(clips.get(key)?.url);
+    loading.removeAttribute("data-state");
+    loading.setAttribute("role", "progressbar");
+    loading.setAttribute("aria-label", "Action video loading");
+    loading.removeAttribute("tabindex");
     preview.removeAttribute("data-load-error");
     preview.setAttribute("aria-busy", "true");
     showCover(key);
@@ -218,8 +218,21 @@
     setPlayback();
   }
 
+  loading.addEventListener("click", () => {
+    if (preview.hasAttribute("data-load-error")) showClip(activeClip);
+  });
+  loading.addEventListener("keydown", event => {
+    if (preview.hasAttribute("data-load-error") && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      showClip(activeClip);
+    }
+  });
   video.addEventListener("error", () => {
-    if (video.error && !video.hidden) showPoster(activeClip);
+    if (!video.error || video.hidden) return;
+    const entry = clips.get(activeClip);
+    if (entry?.url) URL.revokeObjectURL(entry.url);
+    clips.delete(activeClip);
+    showPoster(activeClip);
   });
   video.addEventListener("loadedmetadata", setPlayback);
   video.addEventListener("playing", revealClip);
@@ -231,14 +244,8 @@
     setPlayback();
   });
   if ("IntersectionObserver" in window) {
-    // Warm only the selected clip shortly before the demonstration enters view.
-    new IntersectionObserver(entries => {
-      nearViewport = entries[0].isIntersecting;
-      prepareClip();
-    }, { rootMargin: "800px 0px" }).observe(preview);
     new IntersectionObserver(entries => {
       inViewport = entries[0].isIntersecting;
-      if (inViewport) nearViewport = true;
       setPlayback();
     }, { threshold: 0 }).observe(preview);
   }
