@@ -42,10 +42,10 @@
   video.playsInline = true;
 
   function updateLoading(percent) {
-    const text = percent === null ? "…" : percent + "%";
+    const text = (percent ?? 0) + "%";
     if (loading.textContent !== text) {
       loading.textContent = text;
-      if (percent !== null) loading.style.setProperty("--progress", text);
+      loading.style.setProperty("--progress", text);
     }
     if (percent === null) loading.removeAttribute("aria-valuenow");
     else loading.setAttribute("aria-valuenow", String(percent));
@@ -190,7 +190,7 @@
     lastChoice.set(selected.dataset.action, key);
     if (activeClip === key && !preview.hasAttribute("data-load-error")) return;
     // Cover and stop the old video synchronously with the new wheel selection.
-    updateLoading(null);
+    updateLoading(0);
     loading.hidden = Boolean(clips.get(key)?.url);
     loading.removeAttribute("data-state");
     loading.setAttribute("role", "progressbar");

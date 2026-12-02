@@ -25,10 +25,10 @@
 
   function showProgress(percent) {
     loading.hidden = false;
-    const text = percent === null ? "…" : percent + "%";
+    const text = (percent ?? 0) + "%";
     if (loading.textContent !== text) {
       loading.textContent = text;
-      if (percent !== null) loading.style.setProperty("--progress", text);
+      loading.style.setProperty("--progress", text);
     }
     if (percent === null) loading.removeAttribute("aria-valuenow");
     else loading.setAttribute("aria-valuenow", String(percent));
@@ -76,7 +76,7 @@
     loading.setAttribute("role", "progressbar");
     loading.setAttribute("aria-label", "Video loading");
     loading.removeAttribute("tabindex");
-    showProgress(null);
+    showProgress(0);
     // Buffer the entire original file in browser memory before installing it.
     // No download prompt or user-visible file is created.
     loadingTask = fetch(source.dataset.src, { cache: "force-cache" })
